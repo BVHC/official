@@ -12,12 +12,7 @@ import type {
   VehicleStatus,
 } from "./types";
 
-const COUNTABLE_STATUSES = new Set<VehicleStatus>([
-  "in_zone",
-  "in_ng",
-  "in_maintenance",
-  "in_receiving",
-]);
+const COUNTABLE_STATUSES = new Set<VehicleStatus>(["in_zone"]);
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -71,8 +66,24 @@ function blockLabelOf(item: KISnapshotItem): string {
     new Set(item.locationCounts.map((loc) => zoneFromLocation(loc.location))),
   );
   if (blocks.length === 0) return "-";
-  if (blocks.length === 1) return blocks[0];
-  return `${blocks[0]} + ${blocks.length - 1} khu vực`;
+  
+  const byPrefix = new Map<string, string[]>();
+  for (const b of blocks) {
+    const match = b.match(/^([A-Za-z]+)(\d+.*)$/);
+    if (match) {
+      const p = match[1];
+      const s = match[2];
+      if (!byPrefix.has(p)) byPrefix.set(p, []);
+      byPrefix.get(p)!.push(s);
+    } else {
+      if (!byPrefix.has(b)) byPrefix.set(b, []);
+    }
+  }
+  
+  return Array.from(byPrefix.entries()).map(([p, arr]) => {
+    if (arr.length === 0) return p;
+    return `${p}${arr.join(",")}`;
+  }).join("; ");
 }
 
 function buildSnapshot(vehicles: Vehicle[]): KISnapshot {
@@ -175,7 +186,7 @@ function buildPhieu(snapshot: KISnapshot, item: KISnapshotItem, index: number): 
     frameNumbers: item.frameNumbers,
     maBlock: blockLabelOf(item),
     systemQty: item.qty,
-    nguoiDem: "",
+    nguoiPhuTrach: "",
     nguoiXacNhan: "",
     auditorName: "",
     soLuongThanhTra: null,
@@ -287,7 +298,7 @@ export function useKIState() {
       updates: Partial<
         Pick<
           PhieuKiemKe,
-          "nguoiDem" | "nguoiXacNhan" | "auditorName" | "note" | "soLuongThanhTra"
+          "nguoiPhuTrach" | "nguoiXacNhan" | "auditorName" | "note" | "soLuongThanhTra"
         >
       >,
     ) => {
@@ -402,7 +413,6 @@ export function useKIState() {
         const coDuMauThanhTra = phieu.inspectionList.length >= 10;
         const coXeChuaDanhDau = phieu.inspectionList.some((item) => item.ketQua === null);
         const ketQuaOk =
-          phieu.soLuongThanhTra === phieu.systemQty &&
           phieu.inspectionList.length >= 10 &&
           phieu.inspectionList.every(
             (item) =>

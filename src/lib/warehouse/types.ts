@@ -193,7 +193,7 @@ export interface PhieuKiemKe {
   frameNumbers: string[];
   maBlock: string;
   systemQty: number;
-  nguoiDem: string;
+  nguoiPhuTrach: string;
   nguoiXacNhan: string;
   auditorName: string;
   soLuongThanhTra: number | null;

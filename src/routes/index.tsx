@@ -163,11 +163,28 @@ function WarehousePage() {
         phieu={activePhieu}
         kiState={kiState}
         onClose={() => setActivePhieuNo(null)}
+        onLocateAll={(phieu) => {
+          setActivePhieuNo(null);
+          setActivePickLine({
+            modelCode: phieu.modelCode,
+            colorCode: phieu.colorCode,
+            modelName: phieu.modelName,
+            colorName: phieu.colorName,
+            isGlobalSearch: true,
+          });
+        }}
+        onLocateVin={(vin) => {
+          setActivePhieuNo(null);
+          const v = state.vehiclesByVin.get(vin);
+          setActivePickLine({ vin, isGlobalSearch: true });
+          if (v?.zoneId) setActiveZoneId(v.zoneId);
+        }}
       />
       {showDashboard && kiState.kiSnapshot && (
         <KIDashboard
           kiSnapshot={kiState.kiSnapshot}
           phieuList={kiState.phieuList}
+          vehicles={state.vehicles}
           onClose={() => setShowDashboard(false)}
           onOpenPhieu={(no) => {
             setShowDashboard(false);

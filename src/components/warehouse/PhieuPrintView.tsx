@@ -17,8 +17,7 @@ export function PhieuPrintView({ phieu }: Props) {
     <button
       type="button"
       onClick={handlePrint}
-      disabled={phieu.status !== "DA_CHOT"}
-      className="flex items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+      className="flex items-center justify-center gap-2 rounded-md border bg-white px-4 py-2 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-muted"
     >
       In phiếu (2 liên)
     </button>
@@ -352,8 +351,8 @@ function renderCopy(
             <div class="field-value">${escapeHTML(phieu.maBlock)}</div>
           </div>
           <div class="top-cell">
-            <div class="field-label">Người đếm</div>
-            <div class="field-value">${escapeHTML(phieu.nguoiDem)}</div>
+            <div class="field-label">Người phụ trách</div>
+            <div class="field-value">${escapeHTML(phieu.nguoiPhuTrach)}</div>
           </div>
           <div class="top-cell">
             <div class="field-label">Xác nhận</div>

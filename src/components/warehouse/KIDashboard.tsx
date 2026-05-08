@@ -9,13 +9,14 @@ import {
   X,
 } from "lucide-react";
 import * as XLSX from "xlsx";
-import type { KISnapshot, PhieuKiemKe } from "@/lib/warehouse/types";
+import type { KISnapshot, PhieuKiemKe, Vehicle } from "@/lib/warehouse/types";
 
 type DashboardStatus = "CHUA_KIEM_TRA" | "DANG_KIEM_TRA" | "DA_CHOT" | "DA_CHOT_CO_PHU_LUC";
 
 interface Props {
   kiSnapshot: KISnapshot;
   phieuList: PhieuKiemKe[];
+  vehicles: Vehicle[];
   onClose: () => void;
   onOpenPhieu: (phieuNo: string) => void;
 }
@@ -53,7 +54,7 @@ const STATUS_STYLE: Record<
   },
 };
 
-export function KIDashboard({ kiSnapshot, phieuList, onClose, onOpenPhieu }: Props) {
+export function KIDashboard({ kiSnapshot, phieuList, vehicles, onClose, onOpenPhieu }: Props) {
   const rows = phieuList.map((phieu) => ({
     phieu,
     status: deriveStatus(phieu),
@@ -65,6 +66,9 @@ export function KIDashboard({ kiSnapshot, phieuList, onClose, onOpenPhieu }: Pro
   const chuaKiemTra = rows.filter((row) => row.phieu.status === "CHUA_KIEM_TRA").length;
   const coPhuLuc = rows.filter((row) => row.phieu.adjustmentAppendix !== null).length;
   const progressPct = totalMTOC > 0 ? Math.round((daChot / totalMTOC) * 100) : 0;
+
+  // Real-time count: only in_zone vehicles
+  const realtimeVehicleCount = vehicles.filter((v) => v.status === "in_zone").length;
 
   function handleExport() {
     const summaryRows = rows.map(({ phieu, status }) => ({
@@ -89,7 +93,7 @@ export function KIDashboard({ kiSnapshot, phieuList, onClose, onOpenPhieu }: Pro
       "Số lượng sau điều chỉnh": phieu.adjustmentAppendix?.soLuongSauDieuChinh ?? "",
       "Lý do điều chỉnh": phieu.adjustmentAppendix?.lyDo ?? "",
       "Người lập phụ lục": phieu.adjustmentAppendix?.nguoiLap ?? "",
-      "Người đếm": phieu.nguoiDem,
+      "Người phụ trách": phieu.nguoiPhuTrach,
       "Xác nhận kho": phieu.nguoiXacNhan,
       Auditor: phieu.auditorName,
       "Trạng thái": STATUS_STYLE[status].label,
@@ -101,7 +105,7 @@ export function KIDashboard({ kiSnapshot, phieuList, onClose, onOpenPhieu }: Pro
       phieu.inspectionList.map((item) => ({
         "Số phiếu": phieu.phieuNo,
         VIN: item.vin,
-        "Khu vực": item.location,
+        "Khu vực": item.currentLocation ?? item.expectedLocation ?? "",
         "Nhập kho": item.arrivedAt,
         "Cập nhật cuối": item.lastHistoryAt,
         "Kết quả": item.ketQua ?? "",
@@ -160,7 +164,7 @@ export function KIDashboard({ kiSnapshot, phieuList, onClose, onOpenPhieu }: Pro
 
           <div className="mt-4 grid grid-cols-5 gap-2">
             <SummaryCard value={totalMTOC} label="Phiếu MTOC" tone="text-foreground" />
-            <SummaryCard value={kiSnapshot.totalQty} label="Tổng xe" tone="text-blue-700" />
+            <SummaryCard value={realtimeVehicleCount} label="Xe trong layout" tone="text-blue-700" />
             <SummaryCard value={daChot} label="Đã chốt" tone="text-emerald-700" />
             <SummaryCard
               value={dangKiemTra + chuaKiemTra}

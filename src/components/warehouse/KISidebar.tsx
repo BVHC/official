@@ -5,7 +5,6 @@ import {
   FileWarning,
   Play,
   Plus,
-  SearchCheck,
   WandSparkles,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -133,10 +132,12 @@ export function KISidebar({ kiState, vehicles, onOpenPhieu, onOpenDashboard }: P
 
       <div className="mb-3 grid grid-cols-4 gap-1.5">
         <MiniStat value={kiSnapshot.items.length} label="MTOC" tone="text-foreground" />
-        <MiniStat value={kiSnapshot.totalQty} label="Tổng xe" tone="text-blue-700" />
+        <MiniStat value={vehicles.filter((v) => v.status === "in_zone").length} label="Xe layout" tone="text-blue-700" />
         <MiniStat value={daChot} label="Đã chốt" tone="text-emerald-600" />
         <MiniStat value={coPhuLuc} label="Phụ lục" tone="text-red-600" />
       </div>
+
+
 
       <div className="mb-3 rounded-lg bg-muted/60 px-3 py-2 text-[11px]">
         <div className="flex items-center justify-between">
@@ -298,17 +299,13 @@ function PhieuRow({ phieu, onOpen }: { phieu: PhieuKiemKe; onOpen: () => void })
     if (phieu.status === "DANG_KIEM_TRA") {
       return (
         <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[9px] font-medium text-amber-700">
-          <SearchCheck className="mr-0.5 inline h-2.5 w-2.5" />
+          <ClipboardCheck className="mr-0.5 inline h-2.5 w-2.5" />
           Đang kiểm tra
         </span>
       );
     }
 
-    return (
-      <span className="rounded bg-muted px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground">
-        Chờ thanh tra
-      </span>
-    );
+    return null;
   })();
 
   return (
@@ -331,7 +328,6 @@ function PhieuRow({ phieu, onOpen }: { phieu: PhieuKiemKe; onOpen: () => void })
 
       <div className="mt-1 flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
         <span className="truncate">Block: {phieu.maBlock}</span>
-        <span>{phieu.inspectionList.length} VIN thanh tra</span>
       </div>
     </button>
   );

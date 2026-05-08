@@ -234,8 +234,6 @@ function VehicleListInLane({
             return matchModel && matchType && matchOption && matchColor && matchVin;
           })();
           
-          // Index cao (cuối mảng) = xe mới vào = dễ dắt ra nhất
-          const obstacleCount = vehicles.length - 1 - index;
 
           return (
             <div
@@ -269,16 +267,6 @@ function VehicleListInLane({
                     Mã: {v.modelCode} {v.typeCode} · Màu: {v.colorCode} · Nhập: {v.arrivedAt}
                   </div>
 
-                  {isMatch && (
-                    <div className="mt-2 flex items-center gap-2">
-                      <div className={`rounded flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-semibold ${
-                        obstacleCount === 0 ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"
-                      }`}>
-                        <Box className="h-3 w-3" />
-                        {obstacleCount === 0 ? "Không có vật cản" : `Bị cản bởi ${obstacleCount} xe`}
-                      </div>
-                    </div>
-                  )}
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   {isMatch && onToggleVin && activePickLine && !activePickLine.isGlobalSearch && (
